@@ -1,5 +1,5 @@
-from io import BytesIO
-from PIL import Image
+from io import BytesIO #A class that allows us to work with binary data in memory as if it were a file.
+from PIL import Image #A Python library used for image manipulation.
 
 def process_image(png_bytes: bytes) -> tuple[bytes, bytes]:
     """
