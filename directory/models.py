@@ -1,17 +1,29 @@
-from pydantic import BaseModel
-from typing import List
 
-# Data structure received when registering metadata for a new photo
+from pydantic import BaseModel, Field
+from typing import List, Literal
+
+
+# Data received when registering photo metadata
 class MetadataCreate(BaseModel):
-    id: str
-    replicas: List[str] = ["store1", "store2"]
-    sizes: List[str] = ["full", "thumb"]
-    format: str = "webp"
 
-# Data structure returned when metadata is requested
+    id: str = Field(min_length=1)
+
+    replicas: List[str] = Field(min_length=1)
+
+    sizes: List[Literal["full", "thumb"]] = Field(min_length=1)
+
+    format: Literal["webp"] = "webp"
+
+
+# Data returned when requesting photo metadata
 class MetadataResponse(BaseModel):
+
     id: str
+
     replicas: List[str]
+
     sizes: List[str]
+
     format: str
+
     deleted: bool
