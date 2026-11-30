@@ -1,42 +1,116 @@
-# Standalone Member 1 test deployment; merge these services into team's final Compose.
-services:
-  store1:
-    build: ./store
-    container_name: store1
-    environment:
-      STORE_DATA_DIR: /data
-      STORE_PORT: "8000"
-    ports:
-      - "127.0.0.1:8001:8000"
-    volumes:
-      - store1_data:/data
-    networks: [haystack_net]
-    mem_limit: 512m
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=2)"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-  store2:
-    build: ./store
-    container_name: store2
-    environment:
-      STORE_DATA_DIR: /data
-      STORE_PORT: "8000"
-    ports:
-      - "127.0.0.1:8002:8000"
-    volumes:
-      - store2_data:/data
-    networks: [haystack_net]
-    mem_limit: 512m
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=2)"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+name: haystack
+
 networks:
   haystack_net:
-    name: haystack_net
+  # exact name as the checker
+    name: haystack_net          
+
 volumes:
   store1_data:
   store2_data:
+  directory_data:
+
+services:
+  # public entry point
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: nginx
+    ports: ["8080:8080"]
+    volumes: ["./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on:
+      frontend: {condition: service_healthy}
+    networks: [haystack_net]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/livez"]
+      interval: 3s
+      retries: 15
+
+  frontend:
+    build: {context: ./frontend}
+    container_name: frontend
+    environment:
+      DIRECTORY_URL: http://directory:8000
+      STORE_URLS: store1=http://store1:8000,store2=http://store2:8000
+      CACHE_URL: redis://cache1:6379/0
+    depends_on:
+      directory: {condition: service_healthy}
+      store1: {condition: service_healthy}
+      store2: {condition: service_healthy}
+      cache1: {condition: service_healthy}
+    networks: [haystack_net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/livez')"]
+      interval: 3s
+      retries: 15
+
+  cache1:
+    image: redis:7-alpine
+    container_name: cache1
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --save ""
+    networks: [haystack_net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 10
+
+  # photo stores
+  store1:
+    build: {context: ./store}
+    container_name: store1
+    environment:
+      STORE_DATA_DIR: /data        
+      STORE_PORT: "8000"
+    volumes: ["store1_data:/data"]
+    networks: [haystack_net]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 3s
+      retries: 20
+  store2:
+    build: {context: ./store}
+    container_name: store2
+    environment:
+      STORE_DATA_DIR: /data         
+      STORE_PORT: "8000"
+    volumes: ["store2_data:/data"]
+    networks: [haystack_net]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 3s
+      retries: 20
+
+# Directory and metadata cache
+  directory:
+    build: {context: ./directory}
+    container_name: directory
+    environment:
+      REDIS_HOST: dircache          
+      REDIS_PORT: "6379"
+      DB_FILE: /data/directory.db   
+    volumes: ["directory_data:/data"]
+    depends_on:
+      dircache: {condition: service_healthy}
+    networks: [haystack_net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 3s
+      retries: 30
+  dircache:
+    image: redis:7-alpine
+    container_name: dircache
+    command: redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru --save ""
+    networks: [haystack_net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 10
+
+  # metrics
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports: ["9090:9090"]
+    volumes: ["./deployment/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    networks: [haystack_net]
