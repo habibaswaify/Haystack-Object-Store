@@ -9,6 +9,7 @@ volumes:
   store1_data:
   store2_data:
   directory_data:
+  cassandra_data:
 
 services:
   # public entry point
@@ -83,20 +84,35 @@ services:
 
 # Directory and metadata cache
   directory:
-    build: {context: ./directory}
+    build:
+      context: .
+      dockerfile: directory/Dockerfile
     container_name: directory
     environment:
+      CASSANDRA_HOST: cassandra
       REDIS_HOST: dircache          
       REDIS_PORT: "6379"
       DB_FILE: /data/directory.db   
     volumes: ["directory_data:/data"]
     depends_on:
       dircache: {condition: service_healthy}
+      cassandra: {condition: service_healthy}
     networks: [haystack_net]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
       interval: 3s
       retries: 30
+  cassandra:
+    image: cassandra:4.1
+    container_name: cassandra
+    volumes: ["cassandra_data:/var/lib/cassandra"]
+    networks: [haystack_net]
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE KEYSPACES' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 60s
   dircache:
     image: redis:7-alpine
     container_name: dircache
