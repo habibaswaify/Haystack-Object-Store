@@ -1,0 +1,42 @@
+# Standalone Member 1 test deployment; merge these services into team's final Compose.
+services:
+  store1:
+    build: ./store
+    container_name: store1
+    environment:
+      STORE_DATA_DIR: /data
+      STORE_PORT: "8000"
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - store1_data:/data
+    networks: [haystack_net]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  store2:
+    build: ./store
+    container_name: store2
+    environment:
+      STORE_DATA_DIR: /data
+      STORE_PORT: "8000"
+    ports:
+      - "127.0.0.1:8002:8000"
+    volumes:
+      - store2_data:/data
+    networks: [haystack_net]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+networks:
+  haystack_net:
+    name: haystack_net
+volumes:
+  store1_data:
+  store2_data:

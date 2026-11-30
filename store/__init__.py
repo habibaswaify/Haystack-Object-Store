@@ -1,0 +1,1 @@
+"""Independent Haystack storage node."""
