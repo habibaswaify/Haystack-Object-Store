@@ -4,6 +4,7 @@ networks:
   haystack_net:
   # exact name as the checker
     name: haystack_net          
+
 volumes:
   store1_data:
   store2_data:
@@ -42,7 +43,6 @@ services:
       interval: 3s
       retries: 15
 
-  # photo-byte cache: this is the container the checker kills (CACHE_CONTAINER)
   cache1:
     image: redis:7-alpine
     container_name: cache1
@@ -53,13 +53,16 @@ services:
       interval: 3s
       retries: 10
 
-  # Photo stores
-  # TODO( Store): confirm internal port (8000) and /data as the volume path
+  # photo stores
   store1:
     build: {context: ./store}
     container_name: store1
+    environment:
+      STORE_DATA_DIR: /data        
+      STORE_PORT: "8000"
     volumes: ["store1_data:/data"]
     networks: [haystack_net]
+    mem_limit: 512m
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
       interval: 3s
@@ -67,8 +70,12 @@ services:
   store2:
     build: {context: ./store}
     container_name: store2
+    environment:
+      STORE_DATA_DIR: /data         
+      STORE_PORT: "8000"
     volumes: ["store2_data:/data"]
     networks: [haystack_net]
+    mem_limit: 512m
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
       interval: 3s
@@ -79,7 +86,6 @@ services:
     build: {context: ./directory}
     container_name: directory
     environment:
-    # directory/cache.py 
       REDIS_HOST: dircache          
       REDIS_PORT: "6379"
       DB_FILE: /data/directory.db   
@@ -101,7 +107,7 @@ services:
       interval: 3s
       retries: 10
 
- # metrics
+  # metrics
   prometheus:
     image: prom/prometheus:latest
     container_name: prometheus
