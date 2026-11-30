@@ -1,5 +1,13 @@
+import sys
+from pathlib import Path
+
+# Add directory and repository root to Python path
+BASE_DIR = Path(__file__).resolve().parent
+sys.path.append(str(BASE_DIR))
+sys.path.append(str(BASE_DIR.parent))
+
 from fastapi import FastAPI, HTTPException, UploadFile, File, Response, status
-from processor import process_image
+from image_processing.processor import process_image
 from models import MetadataCreate, MetadataResponse
 from database import init_db, save_metadata, get_metadata, soft_delete_metadata
 from cache import cache_get, cache_set, cache_delete
