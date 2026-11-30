@@ -13,10 +13,3 @@ Run the tests + metrics graph:
 # writes results/check.log, result.json, metrics.csv, graph.png
 ```
 
-Unit tests 
- ```bash
-
- cd frontend && pip install -r requirements-dev.txt && pytest -q
- 
- ```
-
