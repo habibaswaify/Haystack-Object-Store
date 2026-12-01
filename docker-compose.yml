@@ -27,7 +27,10 @@ services:
       retries: 15
 
   frontend:
-    build: {context: ./frontend}
+    # build from the project root so image_processing/ is available to COPY
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     container_name: frontend
     environment:
       DIRECTORY_URL: http://directory:8000

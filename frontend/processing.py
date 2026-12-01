@@ -1,10 +1,9 @@
-# TODO: replace with Directory processor
 import io
 
 from PIL import Image
 
 try:
-    from processor import process_image as _external  
+    from image_processing.processor import process_image as _external
 except ImportError:
     _external = None
 
