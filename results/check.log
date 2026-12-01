@@ -1,13 +1,13 @@
-1796083489 PASS  health  (0.0s)  
-1796083489 PASS  upload + read full/thumb  (0.1s)  
-1796083489 PASS  unknown id -> 404  (0.0s)  
-1796083490 PASS  bulk upload + consistent reads  (1.0s)  50 photos uploaded and read back twice
-1796083490 PASS  cache hits counted in /metrics  (0.0s)  
-1796083491 PASS  200 concurrent reads  (0.4s)  p50 25 ms, p99 71 ms
-1796083491 PASS  delete (incl. warm cache)  (0.1s)  
-1796083492 PASS  restart all stores  (1.5s)  
-1796083495 PASS  kill one store  (2.8s)  
-1796083502 PASS  kill cache  (6.9s)  
-1796083513 PASS  partition one store  (10.5s)  
-1796083513 
-1796083513 11 passed, 0 failed, 0 skipped
+1796087233 PASS  health  (0.0s)  
+1796087233 PASS  upload + read full/thumb  (0.1s)  
+1796087233 PASS  unknown id -> 404  (0.0s)  
+1796087234 PASS  bulk upload + consistent reads  (1.2s)  50 photos uploaded and read back twice
+1796087234 PASS  cache hits counted in /metrics  (0.0s)  
+1796087235 PASS  200 concurrent reads  (0.5s)  p50 37 ms, p99 91 ms
+1796087235 PASS  delete (incl. warm cache)  (0.1s)  
+1796087237 PASS  restart all stores  (1.8s)  
+1796087240 PASS  kill one store  (3.1s)  
+1796087247 PASS  kill cache  (7.3s)  
+1796087258 PASS  partition one store  (10.4s)  
+1796087258 
+1796087258 11 passed, 0 failed, 0 skipped

@@ -27,7 +27,7 @@
       "name": "bulk upload + consistent reads",
       "status": "PASS",
       "detail": "50 photos uploaded and read back twice",
-      "seconds": 1.0
+      "seconds": 1.2
     },
     {
       "name": "cache hits counted in /metrics",
@@ -38,8 +38,8 @@
     {
       "name": "200 concurrent reads",
       "status": "PASS",
-      "detail": "p50 25 ms, p99 71 ms",
-      "seconds": 0.4
+      "detail": "p50 37 ms, p99 91 ms",
+      "seconds": 0.5
     },
     {
       "name": "delete (incl. warm cache)",
@@ -51,25 +51,25 @@
       "name": "restart all stores",
       "status": "PASS",
       "detail": "",
-      "seconds": 1.5
+      "seconds": 1.8
     },
     {
       "name": "kill one store",
       "status": "PASS",
       "detail": "",
-      "seconds": 2.8
+      "seconds": 3.1
     },
     {
       "name": "kill cache",
       "status": "PASS",
       "detail": "",
-      "seconds": 6.9
+      "seconds": 7.3
     },
     {
       "name": "partition one store",
       "status": "PASS",
       "detail": "",
-      "seconds": 10.5
+      "seconds": 10.4
     }
   ]
 }
